@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AILy Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background: #0b0e11; color: white; display: flex; }
+        .sidebar { width: 250px; height: 100vh; background: #151921; padding: 20px; border-right: 1px solid #333; position: fixed; }
+        .content { margin-left: 250px; padding: 40px; width: 100%; }
+        .card { background: #151921; border: 1px solid #333; color: white; margin-bottom: 20px; padding: 20px; }
+        .nav-link { color: #8b949e; cursor: pointer; padding: 10px; display: block; text-decoration: none; border-radius: 5px; }
+        .nav-link:hover, .nav-link.active { background: #232931; color: #5865f2; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h4>AILy Bot</h4>
+        <hr>
+        <a class="nav-link active" onclick="showTab('tab-verify')">Verifikasi</a>
+        <a class="nav-link" onclick="showTab('tab-level')">Leveling</a>
+        <a class="nav-link" onclick="showTab('tab-welcome')">Welcome/Goodbye</a>
+        <hr>
+        <a href="/select-server" class="btn btn-outline-light w-100">Back</a>
+    </div>
+
+    <div class="content">
+        <div id="tab-verify" class="tab-item">
+            <h2>🛡️ Verification System</h2>
+            <div class="card">
+                <form action="/save/<%= guild.id %>/verify" method="POST">
+                    <label>Role Verifikasi:</label>
+                    <select name="role_id" class="form-select bg-dark text-white mb-3">
+                        <% roles.forEach(r => { %>
+                            <option value="<%= r.id %>" <%= config.verify == r.id ? 'selected' : '' %>><%= r.name %></option>
+                        <% }) %>
+                    </select>
+                    <label>Teks Embed (Premium):</label>
+                    <textarea name="text" class="form-control bg-dark text-white" <%= isPremium ? '' : 'disabled' %>><%= config.vText %></textarea>
+                    <button class="btn btn-primary mt-3 w-100">Simpan Verifikasi</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="tab-level" class="tab-item hidden">
+            <h2>📈 Leveling System</h2>
+            <div class="card">
+                <form action="/save/<%= guild.id %>/level" method="POST">
+                    <label>Status Leveling:</label>
+                    <select name="status" class="form-select bg-dark text-white mb-3">
+                        <option value="on" <%= config.lvlStatus ? 'selected' : '' %>>Aktif</option>
+                        <option value="off" <%= !config.lvlStatus ? 'selected' : '' %>>Non-Aktif</option>
+                    </select>
+                    <label>Channel Pengumuman Level:</label>
+                    <select name="channel_id" class="form-select bg-dark text-white mb-3">
+                        <% channels.forEach(c => { %>
+                            <option value="<%= c.id %>" <%= config.lvlChan == c.id ? 'selected' : '' %>><%= c.name %></option>
+                        <% }) %>
+                    </select>
+                    <button class="btn btn-success w-100">Simpan Leveling</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="tab-welcome" class="tab-item hidden">
+            <h2>👋 Welcome & Goodbye</h2>
+            <div class="card">
+                <form action="/save/<%= guild.id %>/welcome" method="POST">
+                    <h5>Welcome Setting</h5>
+                    <select name="channel" class="form-select bg-dark text-white mb-2">
+                        <% channels.forEach(c => { %>
+                            <option value="<%= c.id %>" <%= config.welcome.channel == c.id ? 'selected' : '' %>><%= c.name %></option>
+                        <% }) %>
+                    </select>
+                    <input type="text" name="msg" class="form-control bg-dark text-white mb-4" value="<%= config.welcome.message %>">
+                    
+                    <h5>Goodbye Setting</h5>
+                    <select name="channel_out" class="form-select bg-dark text-white mb-2">
+                        <% channels.forEach(c => { %>
+                            <option value="<%= c.id %>" <%= config.goodbye.channel == c.id ? 'selected' : '' %>><%= c.name %></option>
+                        <% }) %>
+                    </select>
+                    <input type="text" name="msg_out" class="form-control bg-dark text-white mb-3" value="<%= config.goodbye.message %>">
+                    
+                    <button class="btn btn-info w-100">Simpan Welcome/Goodbye</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showTab(id) {
+            document.querySelectorAll('.tab-item').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.nav-link').forEach(el => el.classList.remove('active'));
+            document.getElementById(id).classList.remove('hidden');
+            event.currentTarget.classList.add('active');
+        }
+    </script>
+</body>
+</html>
